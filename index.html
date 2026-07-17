@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Water Hydration Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .date-display {
+            text-align: center;
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        .bottle-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .bottle {
+            width: 140px;
+            height: 280px;
+            position: relative;
+            background: #e8f4fd;
+            border-radius: 20px 20px 40px 40px;
+            border: 4px solid #b8d4e8;
+            overflow: hidden;
+        }
+
+        .bottle-cap {
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 20px;
+            background: #b8d4e8;
+            border-radius: 8px 8px 0 0;
+            border: 4px solid #b8d4e8;
+        }
+
+        .water-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 0 0 36px 36px;
+            transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .water-fill::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 0;
+            right: 0;
+            height: 16px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120'%3E%3Cpath d='M0,60 C200,100 400,20 600,60 C800,100 1000,20 1200,60 L1200,120 L0,120 Z' fill='%234facfe'/%3E%3C/svg%3E") repeat-x;
+            background-size: 140px 16px;
+            animation: wave 2s linear infinite;
+        }
+
+        @keyframes wave {
+            0% { background-position-x: 0; }
+            100% { background-position-x: 140px; }
+        }
+
+        .bottle-markers {
+            position: absolute;
+            top: 0;
+            right: 8px;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 0;
+        }
+
+        .marker {
+            font-size: 0.6rem;
+            color: #a0aec0;
+            font-weight: 600;
+        }
+
+        .progress-info {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .progress-amount {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .progress-amount span {
+            font-size: 1rem;
+            color: #718096;
+            font-weight: 400;
+        }
+
+        .progress-bar-container {
+            background: #edf2f7;
+            border-radius: 12px;
+            height: 12px;
+            margin: 12px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            border-radius: 12px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .progress-label {
+            color: #718096;
+            font-size: 0.85rem;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .quick-add {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .quick-add button {
+            padding: 12px 4px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-add button:hover {
+            border-color: #4facfe;
+            color: #4facfe;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 172, 254, 0.2);
+        }
+
+        .quick-add button:active {
+            transform: translateY(0);
+        }
+
+        .custom-add {
+            display: flex;
+            gap: 8px;
+        }
+
+        .custom-add input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .custom-add input:focus {
+            border-color: #4facfe;
+        }
+
+        .custom-add button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .custom-add button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 172, 254, 0.3);
+        }
+
+        .custom-add button:active {
+            transform: translateY(0);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+        }
+
+        .actions button {
+            padding: 8px 16px;
+            border: none;
+            background: none;
+            color: #a0aec0;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .actions button:hover {
+            background: #f7fafc;
+            color: #4a5568;
+        }
+
+        .goal-setting {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .goal-setting label {
+            font-size: 0.85rem;
+            color: #718096;
+        }
+
+        .goal-setting input {
+            width: 70px;
+            padding: 6px 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .goal-setting input:focus {
+            border-color: #4facfe;
+        }
+
+        .goal-setting span {
+            font-size: 0.85rem;
+            color: #718096;
+        }
+
+        .history {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #edf2f7;
+        }
+
+        .history h3 {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .history-list {
+            max-height: 120px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: #f7fafc;
+            border-radius: 8px;
+            font-size: 0.8rem;
+        }
+
+        .history-item .time {
+            color: #a0aec0;
+        }
+
+        .history-item .amount {
+            color: #4facfe;
+            font-weight: 600;
+        }
+
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            animation: popIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .celebration.show {
+            display: block;
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        .celebration .emoji {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .celebration h2 {
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .celebration p {
+            color: #718096;
+            margin-bottom: 20px;
+        }
+
+        .celebration button {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px;
+            }
+
+            .bottle {
+                width: 110px;
+                height: 220px;
+            }
+
+            .quick-add {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Water Hydration Tracker</h1>
+        <p class="date-display" id="dateDisplay"></p>
+
+        <div class="goal-setting">
+            <label for="goalInput">Daily Goal:</label>
+            <input type="number" id="goalInput" min="500" max="10000" step="250" value="2000">
+            <span>ml</span>
+        </div>
+
+        <div class="bottle-container">
+            <div class="bottle">
+                <div class="bottle-cap"></div>
+                <div class="water-fill" id="waterFill"></div>
+                <div class="bottle-markers">
+                    <span class="marker">100%</span>
+                    <span class="marker">75%</span>
+                    <span class="marker">50%</span>
+                    <span class="marker">25%</span>
+                    <span class="marker">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-info">
+            <div class="progress-amount">
+                <span id="currentAmount">0</span> <span>/ <span id="goalAmount">2000</span> ml</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <p class="progress-label" id="progressLabel">Start drinking water!</p>
+        </div>
+
+        <div class="controls">
+            <div class="quick-add">
+                <button onclick="addWater(150)" aria-label="Add 150 milliliters">150 ml</button>
+                <button onclick="addWater(250)" aria-label="Add 250 milliliters">250 ml</button>
+                <button onclick="addWater(350)" aria-label="Add 350 milliliters">350 ml</button>
+                <button onclick="addWater(500)" aria-label="Add 500 milliliters">500 ml</button>
+            </div>
+            <div class="custom-add">
+                <input type="number" id="customAmount" placeholder="Custom ml" min="1" max="2000" aria-label="Custom amount in milliliters">
+                <button onclick="addCustomWater()" aria-label="Add custom amount">Add</button>
+            </div>
+            <div class="actions">
+                <button onclick="undoLast()" aria-label="Undo last entry">Undo Last</button>
+                <button onclick="resetDay()" aria-label="Reset today's progress">Reset Day</button>
+            </div>
+        </div>
+
+        <div class="history" id="historySection">
+            <h3>Today's Log</h3>
+            <div class="history-list" id="historyList"></div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="celebration" id="celebration" role="dialog" aria-labelledby="celebrationTitle">
+        <div class="emoji">🎉💧</div>
+        <h2 id="celebrationTitle">Goal Reached!</h2>
+        <p>You've hit your daily water intake goal. Keep it up!</p>
+        <button onclick="closeCelebration()">Awesome!</button>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'waterTracker';
+
+        let state = {
+            date: getTodayString(),
+            goal: 2000,
+            entries: [],
+            goalReached: false
+        };
+
+        function getTodayString() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed.date === getTodayString()) {
+                    state = parsed;
+                } else {
+                    state.goal = parsed.goal || 2000;
+                    state.entries = [];
+                    state.goalReached = false;
+                    state.date = getTodayString();
+                    saveState();
+                }
+            }
+            document.getElementById('goalInput').value = state.goal;
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function getTotalWater() {
+            return state.entries.reduce((sum, entry) => sum + entry.amount, 0);
+        }
+
+        function updateUI() {
+            const total = getTotalWater();
+            const percentage = Math.min((total / state.goal) * 100, 100);
+
+            document.getElementById('currentAmount').textContent = total;
+            document.getElementById('goalAmount').textContent = state.goal;
+            document.getElementById('waterFill').style.height = percentage + '%';
+            document.getElementById('progressBar').style.width = percentage + '%';
+
+            const remaining = state.goal - total;
+            let label;
+            if (total === 0) {
+                label = 'Start drinking water!';
+            } else if (remaining > 0) {
+                label = `${remaining} ml remaining — keep going!`;
+            } else {
+                label = 'Daily goal reached! Great job!';
+            }
+            document.getElementById('progressLabel').textContent = label;
+
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (state.entries.length === 0) {
+                list.innerHTML = '<p style="color: #a0aec0; font-size: 0.8rem; text-align: center; padding: 12px;">No entries yet today</p>';
+                return;
+            }
+
+            list.innerHTML = state.entries
+                .slice()
+                .reverse()
+                .map(entry => `
+                    <div class="history-item">
+                        <span class="time">${entry.time}</span>
+                        <span class="amount">+${entry.amount} ml</span>
+                    </div>
+                `).join('');
+        }
+
+        function addWater(amount) {
+            if (amount <= 0) return;
+
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            state.entries.push({ amount, time });
+            saveState();
+            updateUI();
+
+            if (getTotalWater() >= state.goal && !state.goalReached) {
+                state.goalReached = true;
+                saveState();
+                showCelebration();
+            }
+        }
+
+        function addCustomWater() {
+            const input = document.getElementById('customAmount');
+            const amount = parseInt(input.value, 10);
+            if (amount > 0 && amount <= 2000) {
+                addWater(amount);
+                input.value = '';
+            }
+        }
+
+        function undoLast() {
+            if (state.entries.length === 0) return;
+            state.entries.pop();
+            if (getTotalWater() < state.goal) {
+                state.goalReached = false;
+            }
+            saveState();
+            updateUI();
+        }
+
+        function resetDay() {
+            if (state.entries.length === 0) return;
+            if (confirm('Reset all water intake for today?')) {
+                state.entries = [];
+                state.goalReached = false;
+                saveState();
+                updateUI();
+            }
+        }
+
+        function showCelebration() {
+            document.getElementById('celebration').classList.add('show');
+            document.getElementById('overlay').classList.add('show');
+        }
+
+        function closeCelebration() {
+            document.getElementById('celebration').classList.remove('show');
+            document.getElementById('overlay').classList.remove('show');
+        }
+
+        function updateDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString(undefined, options);
+        }
+
+        // Goal input handler
+        document.getElementById('goalInput').addEventListener('change', function() {
+            const newGoal = parseInt(this.value, 10);
+            if (newGoal >= 500 && newGoal <= 10000) {
+                state.goal = newGoal;
+                if (getTotalWater() < state.goal) {
+                    state.goalReached = false;
+                }
+                saveState();
+                updateUI();
+            }
+        });
+
+        // Custom amount on Enter key
+        document.getElementById('customAmount').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                addCustomWater();
+            }
+        });
+
+        // Check for day change
+        function checkDayChange() {
+            if (getTodayString() !== state.date) {
+                state.date = getTodayString();
+                state.entries = [];
+                state.goalReached = false;
+                saveState();
+                updateDate();
+                updateUI();
+            }
+        }
+
+        // Initialize
+        loadState();
+        updateDate();
+        updateUI();
+
+        // Check for day change every minute
+        setInterval(checkDayChange, 60000);
+    </script>
+</body>
+</html>
